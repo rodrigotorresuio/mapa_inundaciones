@@ -46,14 +46,14 @@ body{height:100dvh}
 .mob .lgg{gap:1px 6px}.mob .box details>div{max-height:34vh;overflow:auto;overscroll-behavior:contain}.mob #gb{max-height:40vh;overflow:auto}
 .mob .leaflet-control-zoom{display:none}
 .mob .leaflet-top .leaflet-control{margin-top:6px}.mob .leaflet-bottom .leaflet-control{margin-bottom:6px}.mob .leaflet-left .leaflet-control{margin-left:6px}.mob .leaflet-right .leaflet-control{margin-right:6px}
-.srl{list-style:none;padding:0;margin:6px 0 0}#lst .srl li.sr{display:block;border-top:1px solid rgba(0,0,0,.08);padding:5px 0}.srl .row{display:flex;align-items:center;gap:6px}.srl .rn{all:unset;cursor:pointer;flex:1}.srl .rn:hover b,.srl .rn:focus-visible b{text-decoration:underline}.srl .rx{border:0;background:none;font-size:18px;line-height:1;cursor:pointer;padding:0 4px;color:var(--mute)}.srl .rx:hover{color:#b00}</style>
+.srl{list-style:none;padding:0;margin:6px 0 0}#lst .srl li.sr{display:block;border-top:1px solid rgba(0,0,0,.08);padding:5px 0}.srl .row{display:flex;align-items:center;gap:6px}.srl .rn{all:unset;cursor:pointer;flex:1}.srl .rn:hover b,.srl .rn:focus-visible b{text-decoration:underline}.srl .rx{border:0;background:none;font-size:18px;line-height:1;cursor:pointer;padding:0 4px;color:var(--mute)}.srl .rx:hover{color:#b00}#sugr li[data-i]{justify-content:flex-start;align-items:center;gap:8px}#sugr li[data-i] b{flex:1;font-weight:500}#sugr li.sel b{font-weight:700}#sugr li.sel{background:#00e5ff1f}#sugr input{margin:0;width:16px;height:16px;accent-color:#0a7ea4;pointer-events:none;flex:none}#sugr .sgh{cursor:default;position:sticky;top:-4px;background:var(--bg);border-bottom:1px solid var(--line);border-radius:0;align-items:center;font-size:12px}#sugr .sgh span{text-align:left}#sugr .sgok{border:1px solid var(--line);background:#0a7ea4;color:#fff;border-radius:6px;padding:3px 10px;cursor:pointer;font:inherit}</style>
 </head>
 <body>
 <header>
 <div class="logos"><img src="logo-servir.png" alt="SERVIR Tropical South America"><img src="logo-ecociencia.png" alt="Fundación EcoCiencia"></div>
 <h1>Ríos en crecida en Ecuador y zonas inundadas estimadas en la costa</h1>
 <p>La red hídrica de TNC en todo el país, coloreada donde GEOGLOWS pronostica crecida en los próximos 14 días (<span id="em">emisión 17 dic 2026, válido hasta el 30 dic</span>), y, en la costa, las tierras bajas junto a esos ríos donde el agua se extendería.</p>
-<form class="srch" id="fs"><label for="q" style="font-weight:700">Cantón o provincia</label><span class="ac"><input id="q" enterkeyhint="search" placeholder="Escriba un cantón o provincia, p. ej. Babahoyo o Los Ríos" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"><ul id="sug" class="sg" role="listbox" hidden></ul></span><button type="submit">Ver ríos</button><button type="button" id="clr">Todo el país</button></form><form class="srch" id="fr"><label for="qr" style="font-weight:700">Río</label><span class="ac"><input id="qr" enterkeyhint="search" placeholder="Escriba el nombre de un río, p. ej. Guayas o Daule" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugr"><ul id="sugr" class="sg" role="listbox" hidden></ul></span><button type="submit">Buscar río</button></form>
+<form class="srch" id="fs"><label for="q" style="font-weight:700">Cantón o provincia</label><span class="ac"><input id="q" enterkeyhint="search" placeholder="Escriba un cantón o provincia, p. ej. Babahoyo o Los Ríos" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"><ul id="sug" class="sg" role="listbox" hidden></ul></span><button type="submit">Ver ríos</button><button type="button" id="clr">Todo el país</button></form><form class="srch" id="fr"><label for="qr" style="font-weight:700">Río</label><span class="ac"><input id="qr" enterkeyhint="search" placeholder="Escriba el nombre de un río, p. ej. Guayas o Daule" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugr"><ul id="sugr" class="sg" role="listbox" aria-multiselectable="true" hidden></ul></span><button type="submit">Buscar río</button></form>
 </header>
 <div id="map" role="img" aria-label="Mapa de ríos en crecida y zonas inundadas estimadas en la costa de Ecuador"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -224,7 +224,7 @@ let SELR=[];
 async function pickRiver(o){if(!SELR.some(x=>x[0]===o[0]&&x[1]===o[1]))SELR.push(o);await drawSel(o)}
 function unpickRiver(i){SELR.splice(i,1);if(!SELR.length){document.getElementById('clr').onclick();return}drawSel(null)}
 async function drawSel(last){resetRP();{const n=document.getElementById('ntd');if(n)n.open=false}const box=document.getElementById('lst');box.style.display='block';box.innerHTML='Cargando ríos…';
- document.getElementById('q').value='';document.getElementById('qr').value='';
+ document.getElementById('q').value='';
  cl&&cl.remove();cl=null;CL&&CL.remove();CL=null;TL&&TL.remove();RL&&RL.setStyle(f=>sty(f.properties,true));
  try{await Promise.all([...new Set(SELR.flatMap(o=>o[3]))].map(loadTile))}catch(e){box.innerHTML='No se pudieron cargar los ríos.';return}
  const G=SELR.map(o=>{const n=rn(o),fs=ALL.filter(f=>f.properties.n===n&&f.properties.pv===o[1]).sort(byF);return{o,n,fs}});
@@ -239,7 +239,7 @@ async function drawSel(last){resetRP();{const n=document.getElementById('ntd');i
   return `<li class="sr"><div class="row" style="margin:0"><span class="sw" style="background:${mx?C[mx]:'#1d5f8c'}"></span><button type="button" class="rn" data-i="${i}" title="Ver en el mapa"><b style="margin:0">${esc(n)}</b></button><button type="button" class="rx" data-x="${i}" aria-label="Quitar ${esc(n)}">×</button></div>`+
   `<div style="color:var(--mute)">${esc(rp(o)?'Provincia de '+rp(o):'')}${cs.length?' · '+esc(cs.join(', ')):''}</div>`+
   `<div>${mx?'Crecida pronosticada hasta R'+mx+': '+nf+' de '+fs.length+' tramos'+(ds.length?'; supera R2 desde el '+fd(ds[0]):''):'Sin señal de crecida en 14 días · '+fs.length+(fs.length===1?' tramo':' tramos')}. Orden ${Math.min(...os)===Math.max(...os)?os[0]:Math.min(...os)+' a '+Math.max(...os)}.</div></li>`};
- box.innerHTML=`<h4>${SELR.length===1?'1 río seleccionado':SELR.length+' ríos seleccionados'}</h4><div style="color:var(--mute);font-size:12px">Busque otro río para añadirlo · × lo quita · “Todo el país” borra la selección.</div><ul class="srl">${G.map(card).join('')}</ul>`+
+ box.innerHTML=`<h4>${SELR.length===1?'1 río seleccionado':SELR.length+' ríos seleccionados'}</h4><div style="color:var(--mute);font-size:12px">Marque o desmarque ríos en la búsqueda · × lo quita · “Todo el país” borra la selección.</div><ul class="srl">${G.map(card).join('')}</ul>`+
   `<div style="color:var(--mute);font-size:12px;margin-top:4px">R = periodo de retorno máximo pronosticado por GEOGLOWS en 14 días.</div>`;
  box.querySelectorAll('.rx').forEach(b=>b.onclick=()=>unpickRiver(+b.dataset.x));
  box.querySelectorAll('.rn').forEach(b=>b.onclick=()=>flashG(G[+b.dataset.i]));
@@ -253,12 +253,13 @@ function flashG(g,nozoom){if(!CL||!g)return;const ls=[];CL.eachLayer(l=>{const p
  FT=setInterval(()=>{(k%2?off:on)();if(++k>=8){clearInterval(FT);on()}},280)}
 {const q=document.getElementById('qr'),sg=document.getElementById('sugr');let hit=[],a=-1;
  const close=()=>{sg.hidden=true;q.setAttribute('aria-expanded','false');a=-1};
- const go=o=>{q.value=rn(o)+(rp(o)?' ('+rp(o)+')':'');close();pickRiver(o)};
- const render=async()=>{await RIP;hit=rhits(q.value);if(!hit.length){sg.innerHTML='<li aria-disabled="true"><span>Ningún río con ese nombre</span></li>';sg.hidden=false;return}
-  sg.innerHTML=hit.map((o,i)=>`<li role="option" data-i="${i}" class="${i===a?'on':''}"><b>${esc(rn(o))}</b><span>${esc(rp(o))}</span></li>`).join('');sg.hidden=false;q.setAttribute('aria-expanded','true')};
+ const isSel=o=>SELR.some(x=>x[0]===o[0]&&x[1]===o[1]);
+ const go=async o=>{const v=q.value,i=SELR.findIndex(x=>x[0]===o[0]&&x[1]===o[1]);if(i>=0){if(SELR.length===1){document.getElementById('clr').onclick()}else{SELR.splice(i,1);await drawSel(null)}}else await pickRiver(o);q.value=v;render()};
+ const render=async()=>{await RIP;hit=rhits(q.value);if(!q.value.trim()&&SELR.length){const k=new Set(SELR.map(x=>x[0]+'|'+x[1]));hit=[...SELR,...hit.filter(o=>!k.has(o[0]+'|'+o[1]))].slice(0,40)}if(!hit.length){sg.innerHTML='<li aria-disabled="true"><span>Ningún río con ese nombre</span></li>';sg.hidden=false;return}
+  const ns=SELR.length;sg.innerHTML=`<li class="sgh" aria-hidden="true"><span>${ns?ns+(ns===1?' río marcado':' ríos marcados'):'Marque uno o varios ríos'}</span>${ns?'<button type="button" class="sgok">Listo</button>':''}</li>`+hit.map((o,i)=>{const c=isSel(o);return `<li role="option" data-i="${i}" aria-selected="${c}" class="${i===a?'on':''}${c?' sel':''}"><input type="checkbox" tabindex="-1" ${c?'checked':''} aria-hidden="true"><b>${esc(rn(o))}</b><span>${esc(rp(o))}</span></li>`}).join('');sg.hidden=false;q.setAttribute('aria-expanded','true')};
  q.addEventListener('input',()=>{a=-1;render()});q.addEventListener('focus',render);
  q.addEventListener('keydown',e=>{if(sg.hidden)return;if(e.key==='ArrowDown'){a=Math.min(a+1,hit.length-1);render();e.preventDefault()}else if(e.key==='ArrowUp'){a=Math.max(a-1,0);render();e.preventDefault()}else if(e.key==='Enter'&&a>=0){e.preventDefault();go(hit[a])}else if(e.key==='Escape')close()});
- sg.addEventListener('mousedown',e=>{const li=e.target.closest('li[data-i]');if(li){e.preventDefault();go(hit[+li.dataset.i])}});
+ sg.addEventListener('mousedown',e=>{if(e.target.closest('.sgok')){e.preventDefault();close();q.blur();return}if(e.target.closest('.sgh')){e.preventDefault();return}const li=e.target.closest('li[data-i]');if(li){e.preventDefault();go(hit[+li.dataset.i])}});
  q.addEventListener('blur',()=>setTimeout(close,150));
  document.getElementById('fr').onsubmit=async e=>{e.preventDefault();await RIP;const v=q.value.replace(/\s*\(.*\)\s*$/,''),pv=(q.value.match(/\((.*)\)/)||[])[1];
   const x=RI.find(o=>norm(rn(o))===norm(v)&&(!pv||norm(rp(o))===norm(pv)))||rhits(v)[0];close();
