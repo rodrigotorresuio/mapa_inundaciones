@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zonas inundadas en la red hídrica costera</title>
+<meta name="claude:search" content="Mapa de la red hídrica de Ecuador, con relieve y límites provinciales de todo el país, con los tramos de río en crecida coloreados por periodo de retorno y la estimación de las zonas bajas inundadas a su alrededor. Se basa en la señal de crecidas GEOGLOWS y un modelo de elevación TanDEM-X. Toque un río para ver su nombre y nivel. Busque un cantón o una provincia para ver solo sus ríos y la lista de los que tienen crecida.">
+<script>(function(){var q=matchMedia("(max-width:700px), (pointer:coarse) and (max-width:1024px)"),u=/Android|iPhone|iPod|Mobile|IEMobile|Opera Mini/i.test(navigator.userAgent);function s(){document.documentElement.classList.toggle("mob",q.matches||u)}s();q.addEventListener&&q.addEventListener("change",s)})()</script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1418);--ink:light-dark(#101418,#e8edf1);--mute:light-dark(#55606b,#9aa6b1);--line:light-dark(#dde3e8,#26313a);--sea:#0b3a5c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;height:100vh;display:flex;flex-direction:column}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{padding:12px 16px;border-bottom:1px solid var(--line)}h1{font-size:clamp(20px,3vw,28px);margin:0;line-height:1.1;font-weight:800}
+header p{margin:4px 0 0;color:var(--mute);font-size:14px}
+#map{flex:1;background:var(--sea)}.px{image-rendering:pixelated}.leaflet-container{font:inherit}
+.box{background:var(--bg);color:var(--ink);padding:8px 10px;border-radius:8px;box-shadow:0 2px 8px #0004;font-size:12px;max-width:250px}.box summary{cursor:pointer;font-weight:600;font-size:13px}.lgg{display:grid;grid-template-columns:repeat(3,auto);gap:2px 10px;margin:2px 0 4px}.lgg span{display:flex;align-items:center;gap:4px}.lgg .sw{width:12px;height:9px}.lgg button{display:flex;align-items:center;gap:4px;font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:4px;padding:1px 3px;cursor:pointer}.lgg button:hover{border-color:var(--mute)}.lgg button[aria-pressed=true]{border-color:var(--ink);font-weight:700}
+.box b{display:block;margin-bottom:3px;font-size:13px}.row{display:flex;align-items:center;gap:8px;margin:2px 0}.sw{width:18px;height:10px;border-radius:2px;flex:none}
+.logos{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.logos img{height:34px;width:auto}.logos img+img{height:44px}
+.logos{background:#fff;padding:6px 10px;border-radius:8px;width:fit-content}
+.srch label{min-width:150px}.srch{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.srch input{font:inherit;font-size:16px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:min(360px,100%)}.ac{position:relative;width:min(360px,100%)}.ac input{width:100%}.sg{position:absolute;z-index:2000;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px #0003;max-height:320px;overflow:auto}.sg li{padding:6px 10px;border-radius:6px;cursor:pointer;display:flex;justify-content:space-between;gap:12px}.sg li b{font-weight:700}.sg li span{color:var(--mute);font-size:13px;text-align:right}.sg li.on,.sg li:hover{background:#00e5ff33}
+.srch button{font:inherit;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+#lst{max-height:34vh;overflow:auto;max-width:280px}#lst ul{list-style:none;padding:0;margin:6px 0 0}#lst li{display:flex;gap:8px;align-items:center;padding:2px 0}#lst .rb{all:unset;display:flex;gap:8px;align-items:center;cursor:pointer;padding:3px 4px;border-radius:4px;width:100%;box-sizing:border-box}#lst .rb:hover,#lst .rb:focus-visible{background:#00e5ff33;outline:2px solid #00e5ff}#lst .dt{white-space:nowrap;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}#lst h4{margin:0;font-size:15px}
+.lbl{color:#101418;font-size:12px;font-weight:700;text-shadow:0 0 3px #fff,0 0 3px #fff;white-space:nowrap}
+.pl{color:#3d2a14;font-size:11px;font-weight:800;letter-spacing:.06em;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;white-space:nowrap;pointer-events:none;opacity:.85}.sg li i{font-style:normal;font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:6px}
+.rn{pointer-events:none}.rn span{position:absolute;left:0;top:0;color:#0b3a5c;font-size:12px;font-weight:700;font-style:italic;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;white-space:nowrap;pointer-events:none}
+body{height:100dvh}
+.box{position:relative}.box.hm{padding-right:34px}
+.mn{position:absolute;top:5px;right:5px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font:700 15px/1 Manrope,system-ui,sans-serif;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;padding:0}
+.mn:hover,.mn:focus-visible{border-color:var(--ink)}
+.mt{display:none;font-weight:600;font-size:13px;cursor:pointer;line-height:24px;white-space:nowrap}
+.box.min>*:not(.mn):not(.mt){display:none!important}.box.min .mt{display:block}.box.min{padding-top:5px;padding-bottom:5px}
+.mob header{padding:6px 10px}.mob .logos{gap:10px;padding:3px 6px;margin-bottom:4px}.mob .logos img{height:20px}.mob .logos img+img{height:26px}
+.mob h1{font-size:16px}
+.mob header p{font-size:12px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.mob header p.full{display:block}
+.mob .srch{margin-top:5px;gap:6px;flex-wrap:nowrap}
+.mob .srch label{position:absolute;width:1px;height:1px;min-width:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mob .srch .ac{flex:1;width:auto}.mob .srch input{min-height:38px;padding:0 10px}
+.mob .srch button{min-height:38px;padding:0 10px;font-size:13px;white-space:nowrap}.mob .srch button[type=submit]{display:none}
+.mob .box{font-size:11px;padding:6px 8px;max-width:64vw!important}.mob .box.hm{padding-right:34px}
+.mob .box summary,.mob .box b,.mob .mt{font-size:12px}
+.mob #lst{max-height:30vh;max-width:none}.mob .leaflet-top.leaflet-right .box{max-width:54vw!important}#lst h4{padding-right:4px}
+.mob .lgg{gap:1px 6px}.mob .box details>div{max-height:34vh;overflow:auto;overscroll-behavior:contain}.mob #gb{max-height:40vh;overflow:auto}
+.mob .leaflet-control-zoom{display:none}
+.mob .leaflet-top .leaflet-control{margin-top:6px}.mob .leaflet-bottom .leaflet-control{margin-bottom:6px}.mob .leaflet-left .leaflet-control{margin-left:6px}.mob .leaflet-right .leaflet-control{margin-right:6px}
+</style>
+</head>
+<body>
+<header>
+<div class="logos"><img src="logo-servir.png" alt="SERVIR Tropical South America"><img src="logo-ecociencia.png" alt="Fundación EcoCiencia"></div>
+<h1>Ríos en crecida en Ecuador y zonas inundadas estimadas en la costa</h1>
+<p>La red hídrica de TNC en todo el país, coloreada donde GEOGLOWS pronostica crecida en los próximos 14 días (<span id="em">emisión 17 dic 2026, válido hasta el 30 dic</span>), y, en la costa, las tierras bajas junto a esos ríos donde el agua se extendería.</p>
+<form class="srch" id="fs"><label for="q" style="font-weight:700">Cantón o provincia</label><span class="ac"><input id="q" enterkeyhint="search" placeholder="Escriba un cantón o provincia, p. ej. Babahoyo o Los Ríos" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"><ul id="sug" class="sg" role="listbox" hidden></ul></span><button type="submit">Ver ríos</button><button type="button" id="clr">Todo el país</button></form><form class="srch" id="fr"><label for="qr" style="font-weight:700">Río</label><span class="ac"><input id="qr" enterkeyhint="search" placeholder="Escriba el nombre de un río, p. ej. Guayas o Daule" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugr"><ul id="sugr" class="sg" role="listbox" hidden></ul></span><button type="submit">Buscar río</button></form>
+</header>
+<div id="map" role="img" aria-label="Mapa de ríos en crecida y zonas inundadas estimadas en la costa de Ecuador"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C={2:'#f2c230',5:'#f08a24',10:'#d9361e',25:'#9c1a5a',50:'#5b1a8c',100:'#2b0a3d'};
+const B=[[-3.5,-81],[1.5,-79]],BE=[[-5.1,-81.2],[1.5,-75.1]];
+const map=L.map('map',{zoomSnap:.25,preferCanvas:true,attributionControl:false}).fitBounds(BE);
+map.createPane('fondo').style.zIndex=300;map.createPane('agua').style.zIndex=350;
+const BASE={dem:L.imageOverlay('land_ec.png',BE,{pane:'fondo'}),mb:L.imageOverlay('mapbiomas.png',B,{className:'px',pane:'fondo'}),osm:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{pane:'fondo',maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores de OpenStreetMap</a>'})};L.control.attribution({prefix:false}).addTo(map);let base='dem';BASE.dem.addTo(map);
+const fl=L.imageOverlay('flood.png',B,{className:'px',opacity:.85,pane:'fondo'}).addTo(map);
+map.createPane('goes').style.zIndex=360;
+const AG=L.imageOverlay('agua_2025.png',B,{pane:'agua',opacity:.9}).addTo(map);
+[['Guayaquil',-2.19,-79.89],['Babahoyo',-1.80,-79.53],['Yaguachi',-2.10,-79.69],['Daule',-1.86,-79.98],['Portoviejo',-1.05,-80.45],['Chone',-0.70,-80.10],['San Vicente',-0.60,-80.41],['Esmeraldas',0.96,-79.65],['Machala',-3.26,-79.96],['La Libertad',-2.23,-80.91],['Quevedo',-1.03,-79.46],['Manta',-0.95,-80.72]].forEach(c=>L.marker([c[1],c[2]],{interactive:false,icon:L.divIcon({className:'lbl',html:esc(c[0]),iconSize:null,iconAnchor:[-6,7]})}).addTo(map));
+const lg=L.control({position:'bottomright'});const ALTO=innerHeight>=800;
+lg.onAdd=()=>{const d=L.DomUtil.create('div','box');d.style.maxWidth='220px';d.innerHTML='<b>Periodo de retorno (años)</b><div class="lgg">'+Object.entries(C).map(([k,v])=>`<button type="button" data-rp="${k}" aria-pressed="false" title="Mostrar solo ríos con periodo de retorno de ${k} años"><span class="sw" style="background:${v}"></span>${k}</button>`).join('')+'</div><div id="rpm" style="font-size:11px;color:var(--mute);margin-bottom:3px">Clic en un valor para ver solo esos ríos</div><div class="row"><span class="sw" style="background:#1d5f8c;height:3px;width:12px"></span>Río sin crecida</div><label class="row"><input type="checkbox" id="tf" checked> Zonas inundadas estimadas</label>';L.DomEvent.disableClickPropagation(d);return d};
+lg.addTo(map);
+document.getElementById('tf').onchange=e=>e.target.checked?fl.addTo(map):fl.remove();
+const bs=L.control({position:'topleft'});
+bs.onAdd=()=>{const d=L.DomUtil.create('div','box');d.innerHTML='<details'+(innerHeight>=650?' open':'')+'><summary>Mapa base y capas</summary><div style="margin-top:4px"><label class="row"><input type="radio" name="bm" value="dem" checked> Relieve, todo el país (DEM Copernicus GLO-90)</label><label class="row"><input type="radio" name="bm" value="mb"> Cobertura MapBiomas Ecuador 2025</label><label class="row"><input type="radio" name="bm" value="osm"> OpenStreetMap (calles, poblados y lugares)</label><b style="display:block;margin-top:6px">Capas</b><label class="row"><input type="checkbox" id="ta" checked> <span class="sw" style="background:#40c4ff"></span>Superficie de agua 2025 (MapBiomas Agua)</label><label class="row"><input type="checkbox" id="tl" checked> <span class="sw" style="background:#fff;border:2px solid #222;border-radius:50%;width:9px;height:9px"></span>Localidades INEC 2022 en las cuencas costeras <span style="color:var(--mute)">(al acercarse)</span></label><label class="row"><input type="checkbox" id="tpv" checked> <span class="sw" style="background:none;border-top:2px dashed #3d2a14;height:0"></span>Límites provinciales (CONALI)</label><label class="row"><input type="checkbox" id="trn" checked> <i style="color:#1d5f8c;font-weight:700">Aa</i> Nombres de ríos <span style="color:var(--mute)">(al acercarse)</span></label><details id="mbl" hidden><summary style="cursor:pointer;margin-top:4px">Leyenda MapBiomas</summary><div id="mbleg" style="max-height:30vh;overflow:auto;margin-top:4px"></div></details></div></details>';L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
+ d.querySelectorAll('input[name=bm]').forEach(r=>r.onchange=()=>{BASE[base].remove();base=r.value;BASE[base].addTo(map).bringToBack();d.querySelector('#mbl').hidden=base!=='mb';if(base==='mb')d.querySelector('#mbl').open=true;fl.setOpacity(base==='mb'?.7:.85)});return d};
+bs.addTo(map);
+document.getElementById('ta').onchange=e=>{e.target.checked?AG.addTo(map):AG.remove()};
+fetch('mb_legend.json').then(r=>r.json()).then(l=>{document.getElementById('mbleg').innerHTML=l.map(([k,n,c])=>`<div class="row"><span class="sw" style="background:${c}"></span>${esc(n)}</div>`).join('')});
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];const fd=d=>{if(!d)return'—';const[y,m,dd]=d.split('-');return +dd+' '+MES[+m-1]};
+const gc=L.control({position:'bottomleft'});
+gc.onAdd=()=>{const d=L.DomUtil.create('div','box');d.style.maxWidth='330px';L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
+ d.innerHTML='<label class="row" style="font-weight:600"><input type="checkbox" id="tg"> Satélite GOES · Banda 13 (IR 10,3 µm)</label><div id="gb" hidden style="margin-top:6px"><div class="row" style="gap:6px"><button type="button" id="gp" aria-label="Reproducir animación" style="min-width:34px">▶</button><input type="range" id="gs" min="0" value="0" style="flex:1" aria-label="Hora de la imagen"></div><div id="gt" style="font-variant-numeric:tabular-nums;margin:4px 0"></div><label class="row">Opacidad <input type="range" id="go" min="20" max="100" value="75" style="flex:1"></label><img src="goes/leyenda_b13.png" alt="Leyenda: temperatura de brillo de -90 a 10 °C" style="width:100%;margin-top:4px"><div style="font-size:11px;color:var(--mute)">Temperatura de brillo de topes de nube (°C). Colores fríos = nubes altas y convección. Fuente: GOES ABI L2 CMI vía INAMHI-GEOGLOWS. Últimas ~4 horas, a cada 10 minutos, para todo el país; se actualizan cada 30 minutos (fecha y hora arriba). Para ver en vivo abra el <a href="https://inamhi.geoglows.org/apps/met-data-explorer" target="_blank" rel="noopener">Met Data Explorer</a>.</div></div>';return d};
+gc.addTo(map);
+(async()=>{let F;try{F=await (await fetch('goes/frames.json',{cache:'no-store'})).json()}catch(e){return}
+ const img=F.map(n=>{const i=new Image();i.src='goes/'+n+'.webp';return i});
+ const lab=n=>{const d=new Date(Date.UTC(+n.slice(0,4),+n.slice(4,6)-1,+n.slice(6,8),+n.slice(9,11),+n.slice(11,13)));const l=new Date(d.getTime()-5*3600e3);return l.toISOString().slice(0,10).split('-').reverse().join('/')+' '+l.toISOString().slice(11,16)+' (hora de Ecuador) · '+n.slice(9,11)+':'+n.slice(11,13)+' UTC'};
+ const GO=L.imageOverlay('goes/'+F.at(-1)+'.webp',BE,{pane:'goes',opacity:.75});
+ const tg=document.getElementById('tg'),gb=document.getElementById('gb'),gs=document.getElementById('gs'),gt=document.getElementById('gt'),gp=document.getElementById('gp'),go=document.getElementById('go');
+ gs.max=F.length-1;gs.value=F.length-1;let k=F.length-1,tm=null;
+ const show=i=>{k=i;gs.value=i;GO.setUrl('goes/'+F[i]+'.webp');gt.textContent=lab(F[i])};show(k);
+ const stop=()=>{clearInterval(tm);tm=null;gp.textContent='▶';gp.setAttribute('aria-label','Reproducir animación')};
+ gp.onclick=()=>{if(tm){stop();return}gp.textContent='❚❚';gp.setAttribute('aria-label','Pausar animación');tm=setInterval(()=>show((k+1)%F.length),600)};
+ gs.oninput=()=>{stop();show(+gs.value)};go.oninput=()=>GO.setOpacity(go.value/100);
+ tg.onchange=()=>{gb.hidden=!tg.checked;if(tg.checked)GO.addTo(map);else{stop();GO.remove()}};
+})();
+map.createPane('loc').style.zIndex=450;
+const LR=L.canvas({pane:'loc'});const LG=L.layerGroup().addTo(map);let LOC=null,LON=true;const LZ=11;
+const lrad=p=>p>=5000?7:p>=1000?5.5:p>=200?4.5:p>=50?3.5:2.5;
+function drawLoc(){LG.clearLayers();if(!LON||map.getZoom()<LZ)return;
+ if(!LOC){LOC=[];fetch('localidades.json').then(r=>r.json()).then(d=>{LOC=d;drawLoc()}).catch(()=>{});return}
+ const b=map.getBounds().pad(.1);let n=0;
+ for(const o of LOC){if(!b.contains([o[1],o[0]]))continue;if(++n>4000)break;
+  const m=L.circleMarker([o[1],o[0]],{renderer:LR,radius:lrad(o[6]),color:'#222',weight:1,fillColor:'#fff',fillOpacity:.9});
+  m.bindTooltip(esc(o[2])+(o[6]?' · '+o[6].toLocaleString('es-EC')+' hab.':''),{direction:'top'});
+  m.bindPopup(`<b>${esc(o[2])}</b><br>${esc(o[3])} · ${esc(o[4])} · ${esc(o[5])}<br>Población (Censo 2022): <b>${(o[6]||0).toLocaleString('es-EC')}</b><br>Cuenca: <b>${esc(o[7])}</b>`+(o[8]?`<br>Río más cercano: ${esc(o[8])} (${o[10]} km)`:''));
+  LG.addLayer(m)}}
+map.on('zoomend moveend',drawLoc);
+document.getElementById('tl').onchange=e=>{LON=e.target.checked;drawLoc()};
+const nt=L.control({position:'bottomright'});
+nt.onAdd=()=>{const d=L.DomUtil.create('div','box');d.style.maxWidth='250px';L.DomEvent.disableClickPropagation(d);d.innerHTML='<details id="ntd"'+(ALTO?' open':'')+'><summary>Nota sobre el pronóstico</summary><div style="margin-top:4px">Pronóstico, no observación. Ríos: red hídrica TNC con sus nombres y su trazado original (los de orden 1 y 2 sin crecida aparecen al acercarse). GEOGLOWS solo da el color; no se dibujan sus líneas. Relieve: Copernicus DEM GLO-90 (derivado de TanDEM-X, ~550 m en este mapa). Zonas inundadas, solo en la costa: celdas del DEM TanDEM-X (~1,2 km) a ≤5 m sobre el río en crecida más cercano, hasta 8 km. Señal: INAMHI GEOGLOWS (Fundación EcoCiencia) vía plataforma SERVIR. Cobertura: MapBiomas Ecuador Colección 4.0, 2025 (~1,2 km en este mapa), vía plataforma SERVIR. Agua: superficie de agua anual 2025 de MapBiomas Agua (30 m, mostrada a ~120 m), Fundación EcoCiencia. Mapa base opcional: OpenStreetMap (© colaboradores de OpenStreetMap, ODbL); sus ríos son de OSM y pueden no coincidir con la red TNC. Límites provinciales: organización territorial del Estado (CONALI). Localidades: INEC, Censo de Población 2022; cuenca asignada según el tramo de río más cercano de la red TNC y su desembocadura en el Pacífico.</div></details>';return d};
+nt.addTo(map);
+let G=null,RL=null,CA=[],PV=[],cl=null,sel=null;
+map.createPane('prov').style.zIndex=380;map.getPane('prov').style.pointerEvents='none';
+const PVL=L.layerGroup().addTo(map);
+fetch('provincias.json').then(r=>r.json()).then(g=>{PV=g.features;L.geoJSON(g,{pane:'prov',interactive:false,style:{color:'#3d2a14',weight:1.6,opacity:.8,fill:false,dashArray:'5 4'}}).addTo(PVL);g.features.forEach(f=>L.marker(f.properties.lp,{pane:'prov',interactive:false,keyboard:false,icon:L.divIcon({className:'pl',html:esc(f.properties.n),iconSize:null,iconAnchor:[0,6]})}).addTo(PVL))}).catch(()=>{});
+document.getElementById('tpv').onchange=e=>e.target.checked?PVL.addTo(map):PVL.remove();
+const sty=(p,dim)=>p.f?{color:C[p.f],weight:Math.max(2,(p.s-1)*1.1),opacity:dim?.15:1}:{color:'#1d5f8c',weight:Math.max(.6,(p.s-2)*.7),opacity:dim?.12:.75};
+const ls=L.control({position:'topright'});ls.onAdd=()=>{const d=L.DomUtil.create('div','box');d.style.display='none';const i=L.DomUtil.create('div','',d);i.id='lst';i.style.display='none';L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);return d};ls.addTo(map);
+const tip=p=>`<b>${esc(p.n||'Río sin nombre')}</b><br>${p.f?'Crecida hasta R'+esc(p.f)+' en 14 días'+(p.d?'<br>Supera R2 desde el '+fd(p.d):''):'Sin señal de crecida'} · orden ${esc(p.s)}`;
+const dec=e=>{if(Array.isArray(e[0]))return e;const o=[];let x=0,y=0;for(let i=0;i<e.length;i+=2){x+=e[i];y+=e[i+1];o.push([x/7200,y/7200])}return o};
+let NM=[],RS={},ALL=[],TK=new Set(),TLD={},SEEN=new Set(),TL=null;const TZ=9;
+const feat=r=>{const s=RS[r[0]]||[0,null];return{type:'Feature',properties:{id:r[0],s:r[1],n:r[2]>=0?NM[r[2]]:'',pv:r[3],k:r[4],f:s[0],d:s[1]},geometry:{type:'LineString',coordinates:dec(r[5])}}};
+const byF=(a,b)=>a.properties.f-b.properties.f;
+map.createPane('rb').style.zIndex=390;
+const J=(u,d)=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>d);
+Promise.all([J('tnc/names.json',[]),J('tnc/base.json',[]),J('estado.json',{r:{},low:[]}),J('cantones.json',[]),J('tnc/tiles.json',[])]).then(([nm,base,es,c,tk])=>{
+ NM=nm;RS=es.r||{};CA=c;TK=new Set(tk);
+ if(es.issued){const e=document.getElementById('em'),f=x=>{const[y,mm,dd]=x.split('-');return +dd+' '+MES[+mm-1]};if(e)e.textContent='emisión '+f(es.issued)+' '+es.issued.slice(0,4)+(es.valid_until?', válido hasta el '+f(es.valid_until):'')+(es.stale?' · señal desactualizada':'')}
+ const low=es.low||[];low.forEach(r=>SEEN.add(r[0]));
+ ALL=[...base,...low].map(feat);G=ALL;
+ RL=L.geoJSON({type:'FeatureCollection',features:[...ALL].sort(byF)},{style:f=>sty(f.properties,false),onEachFeature:(f,l)=>l.bindTooltip(tip(f.properties),{sticky:true})}).addTo(map);
+ TL=L.geoJSON(null,{pane:'rb',style:f=>sty(f.properties,!!CL),onEachFeature:(f,l)=>l.bindTooltip(tip(f.properties),{sticky:true})});
+ updTL();drawRN()});
+function loadTile(k){if(!TLD[k])TLD[k]=J('tnc/t/'+k+'.json',[]).then(rows=>{const fs=rows.filter(r=>!SEEN.has(r[0])).map(r=>(SEEN.add(r[0]),feat(r)));ALL.push(...fs);TL.addData({type:'FeatureCollection',features:fs});if(RPF!=null)TL.eachLayer(l=>{if(l.feature.properties.f!==RPF)l.setStyle({opacity:0})})});return TLD[k]}
+function loadBounds(b,pad=.3){const ks=[];for(let x=Math.floor(b.getWest()-pad);x<=Math.floor(b.getEast()+pad);x++)for(let y=Math.floor(b.getSouth()-pad);y<=Math.floor(b.getNorth()+pad);y++){const k=x+'_'+y;if(TK.has(k))ks.push(k)}return Promise.all(ks.map(loadTile))}
+function updTL(){if(!TL)return;if(map.getZoom()>=TZ&&!CL){TL.addTo(map);loadBounds(map.getBounds()).then(drawRN)}else TL.remove()}
+map.on('moveend',updTL);
+const RNG=L.layerGroup().addTo(map);let RNON=true;
+const rnz=s=>s>=7?8.5:s>=6?9:s>=5?10:s>=4?11:12;
+let CF=null;
+function drawRN(){RNG.clearLayers();if(!RNON||!G)return;const z=map.getZoom(),b=map.getBounds().pad(.05),dz=CL?2:0;
+ const src=CL?CF:ALL.filter(f=>f.properties.s>2||f.properties.f||map.hasLayer(TL));
+ const cand=src.filter(f=>f.properties.n&&z>=rnz(f.properties.s)-dz).sort((a,c)=>c.properties.s-a.properties.s||c.properties.f-a.properties.f);
+ const boxes=[],seen={};let n=0;
+ for(const f of cand){const c=f.geometry.coordinates;if(c.length<2)continue;const k=Math.floor((c.length-1)/2),p1=c[k],p2=c[k+1];
+  const m=[(p1[1]+p2[1])/2,(p1[0]+p2[0])/2];if(!b.contains(m))continue;
+  const A=map.latLngToContainerPoint([p1[1],p1[0]]),Q=map.latLngToContainerPoint([p2[1],p2[0]]),P=map.latLngToContainerPoint(m);
+  let a=Math.atan2(Q.y-A.y,Q.x-A.x)*180/Math.PI;if(a>90)a-=180;if(a<-90)a+=180;
+  const nm=f.properties.n,w=nm.length*6.6+6,h=14,r=a*Math.PI/180,bw=Math.abs(w*Math.cos(r))+Math.abs(h*Math.sin(r)),bh=Math.abs(w*Math.sin(r))+Math.abs(h*Math.cos(r));
+  const bx=[P.x-bw/2,P.y-bh/2,P.x+bw/2,P.y+bh/2];
+  if(boxes.some(o=>bx[0]<o[2]&&bx[2]>o[0]&&bx[1]<o[3]&&bx[3]>o[1]))continue;
+  if((seen[nm]||[]).some(q=>Math.hypot(q.x-P.x,q.y-P.y)<300))continue;
+  boxes.push(bx);(seen[nm]=seen[nm]||[]).push(P);
+  RNG.addLayer(L.marker(m,{interactive:false,keyboard:false,icon:L.divIcon({className:'rn',iconSize:[0,0],html:`<span style="transform:translate(-50%,-50%) rotate(${a.toFixed(1)}deg)">${esc(nm)}</span>`})}));
+  if(++n>=250)break}}
+map.on('zoomend moveend',drawRN);
+document.getElementById('trn').onchange=e=>{RNON=e.target.checked;drawRN()};
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
+let CL=null;
+const PROVS=()=>PV;
+function find(v){const q=norm(v.replace(/\s*\(.*\)\s*$/,'')),qp=norm((v.match(/\((.*)\)/)||[])[1]||'');if(!q)return null;
+ const P=PROVS(),pv=n=>({t:'p',f:n,g:n.geometry,c:n.properties.n,i:P.indexOf(n),ks:CA.filter(o=>norm(o.p)===norm(n.properties.n)).map(o=>o.k)}),ca=o=>({t:'c',g:o.g,c:o.c,p:o.p,ks:[o.k]});
+ if(qp==='PROVINCIA'){const n=P.find(f=>norm(f.properties.n)===q);return n?pv(n):null}
+ let n=!qp&&P.find(f=>norm(f.properties.n)===q);if(n)return pv(n);
+ let o=CA.find(o=>norm(o.c)===q&&(!qp||norm(o.p)===qp));if(o)return ca(o);
+ o=CA.find(o=>norm(o.c).startsWith(q));if(o)return ca(o);
+ n=P.find(f=>norm(f.properties.n).startsWith(q));return n?pv(n):null}
+async function pick(v){resetRP();{const n=document.getElementById('ntd');if(n)n.open=false}document.getElementById('qr').value='';const x=find(v);
+ const box=document.getElementById('lst');box.style.display='block';if(!x){box.innerHTML='<b>No encontré ese cantón o provincia.</b>';return}
+ box.innerHTML='Cargando ríos…';
+ cl&&cl.remove();CL&&CL.remove();CL=null;TL&&TL.remove();
+ cl=L.geoJSON(x.g,{interactive:false,style:{color:x.t==='p'?'#3d2a14':'#101418',weight:x.t==='p'?3:2.5,fill:true,fillOpacity:.04,dashArray:'6 4'}}).addTo(map);
+ map.fitBounds(cl.getBounds(),{padding:[20,20]});RL&&RL.setStyle(f=>sty(f.properties,true));
+ try{await loadBounds(cl.getBounds(),0)}catch(e){box.innerHTML='No se pudieron cargar los ríos de esta selección.';return}
+ const fs=ALL.filter(f=>x.t==='p'?f.properties.pv===x.i:f.properties.k===x.ks[0]).sort(byF);CF=fs;
+ CL=L.geoJSON({type:'FeatureCollection',features:fs},{style:f=>{const p=f.properties;return p.f?{color:C[p.f],weight:Math.max(2,p.s*1.1),opacity:1}:{color:'#1d5f8c',weight:Math.max(.8,p.s*.6),opacity:.9}},
+  onEachFeature:(f,l)=>l.bindTooltip(tip(f.properties),{sticky:true})}).addTo(map);drawRN();
+ const by={},dt={};fs.forEach(f=>{const p=f.properties;if(p.n){by[p.n]=Math.max(by[p.n]||0,p.f);if(p.d&&(!dt[p.n]||p.d<dt[p.n]))dt[p.n]=p.d}});
+ const rows=Object.entries(by).sort((a,b)=>(b[1]>0)-(a[1]>0)||(dt[a[0]]||'9').localeCompare(dt[b[0]]||'9')||b[1]-a[1]||a[0].localeCompare(b[0],'es'));const nf=rows.filter(r=>r[1]).length;
+ box.innerHTML=`<h4>${esc(x.t==='p'?'Provincia de '+x.c:x.c)}</h4><div style="color:var(--mute)">${x.t==='p'?(x.ks.length?x.ks.length+(x.ks.length===1?' cantón costero':' cantones costeros'):'Sierra y Amazonía'):esc(x.p)} · ${fs.length} tramos de río; ${(()=>{const u=fs.filter(f=>!f.properties.n&&f.properties.f).length;return u?u+' tramos sin nombre con crecida; ':''})()}${rows.length?rows.length+' ríos con nombre, '+nf+' con crecida pronosticada':'ningún río con nombre'}</div><div style="color:var(--mute);font-size:12px;margin-top:4px">Fecha: primer día en que GEOGLOWS pronostica que el río supera el caudal de 2 años (R2). R = periodo de retorno máximo en 14 días.</div><ul>${rows.map(([n,f],i)=>`<li><button type="button" class="rb" data-i="${i}"><span class="sw" style="background:${f?C[f]:'#1d5f8c'}"></span><span style="flex:1">${esc(n)}</span>${f?`<span class="dt">${fd(dt[n])} · R${f}</span>`:''}</button></li>`).join('')}</ul>`;
+ box.querySelectorAll('.rb').forEach(b=>b.onclick=()=>flash(rows[+b.dataset.i][0]))}
+let FT=null;
+function flash(n){if(!CL)return;const ls=[];CL.eachLayer(l=>{if(l.feature.properties.n===n)ls.push(l)});if(!ls.length)return;
+ clearInterval(FT);CL.resetStyle();const bb=L.featureGroup(ls).getBounds();map.fitBounds(bb,{padding:[60,60],maxZoom:Math.max(map.getZoom(),11)});
+ ls.forEach(l=>l.bringToFront());const red=matchMedia('(prefers-reduced-motion: reduce)').matches;let k=0;
+ const on=()=>ls.forEach(l=>l.setStyle({color:'#00e5ff',weight:7,opacity:1})),off=()=>CL.resetStyle();
+ if(red){on();return}
+ FT=setInterval(()=>{(k%2?off:on)();if(++k>=8){clearInterval(FT);on()}},280)}
+let RPF=null;
+function resetRP(){clearInterval(FT);RPF=null;document.querySelectorAll('.lgg button').forEach(b=>b.setAttribute('aria-pressed','false'));const m=document.getElementById('rpm');if(m)m.textContent='Clic en un valor para ver solo esos ríos';
+ if(CL){CL.resetStyle();RL&&RL.setStyle(f=>sty(f.properties,true))}else{RL&&RL.setStyle(f=>sty(f.properties,false));TL&&TL.setStyle(f=>sty(f.properties,false))}}
+function filterRP(v){if(RPF===v){resetRP();return}resetRP();RPF=v;const T=CL||RL;if(!T)return;
+ document.querySelector(`.lgg button[data-rp="${v}"]`).setAttribute('aria-pressed','true');
+ if(CL&&RL)RL.setStyle({opacity:0});if(!CL&&TL)TL.setStyle({opacity:0});const ls=[];
+ T.eachLayer(l=>{const p=l.feature.properties;if(p.f===v)ls.push(l);else l.setStyle({opacity:0})});
+ const m=document.getElementById('rpm');m.textContent=ls.length?`${ls.length} tramos con R${v}${CL?' en la selección':''} · clic de nuevo para ver todos`:`Ningún río con R${v}${CL?' en esta selección':''} · clic de nuevo para ver todos`;
+ if(!ls.length)return;ls.forEach(l=>l.bringToFront());
+ const w=l=>Math.max(3,(l.feature.properties.s||3)*1.3);
+ const on=()=>ls.forEach(l=>l.setStyle({color:'#00e5ff',weight:w(l)+3,opacity:1})),off=()=>ls.forEach(l=>l.setStyle({color:C[v],weight:w(l),opacity:1}));
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){off();return}
+ let k=0;FT=setInterval(()=>{(k%2?off:on)();if(++k>=10){clearInterval(FT);off()}},300)}
+document.querySelectorAll('.lgg button').forEach(b=>b.onclick=()=>filterRP(+b.dataset.rp));
+document.getElementById('fs').onsubmit=e=>{e.preventDefault();pick(document.getElementById('q').value)};
+{const q=document.getElementById('q'),sg=document.getElementById('sug');let hit=[],a=-1;
+ const close=()=>{sg.hidden=true;q.setAttribute('aria-expanded','false');a=-1};
+ const go=x=>{q.value=x.c+' ('+x.p+')';close();pick(q.value)};
+ const render=()=>{const t=norm(q.value),P=PROVS().map(f=>({c:f.properties.n,p:'Provincia',pv:1}));
+  hit=(t?[...P.filter(o=>norm(o.c).includes(t)),...CA.filter(o=>norm(o.c).includes(t)||norm(o.p).includes(t))]:[...P,...CA]).slice(0,40);
+  if(!hit.length){close();return}sg.innerHTML=hit.map((o,i)=>`<li role="option" data-i="${i}" class="${i===a?'on':''}"><b>${esc(o.c)}${o.pv?'<i>provincia</i>':''}</b><span>${o.pv?'':esc(o.p)}</span></li>`).join('');sg.hidden=false;q.setAttribute('aria-expanded','true')};
+ q.addEventListener('input',()=>{a=-1;render()});q.addEventListener('focus',render);
+ q.addEventListener('keydown',e=>{if(sg.hidden)return;if(e.key==='ArrowDown'){a=Math.min(a+1,hit.length-1);render();e.preventDefault()}else if(e.key==='ArrowUp'){a=Math.max(a-1,0);render();e.preventDefault()}else if(e.key==='Enter'&&a>=0){e.preventDefault();go(hit[a])}else if(e.key==='Escape')close()});
+ sg.addEventListener('mousedown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();go(hit[+li.dataset.i])}});
+ q.addEventListener('blur',()=>setTimeout(close,150));}
+
+let RI=null;const RIP=J('rios_idx.json',[]).then(d=>RI=d);
+const tc=s=>s.toLowerCase().replace(/(^|\s)(\p{L})/gu,(m,a,c)=>a+c.toUpperCase()).replace(/\s(De|Del|La|Los|Las|Y)\b/g,m=>m.toLowerCase());const rn=o=>NM[o[0]]||'',rp=o=>(PV[o[1]]&&tc(PV[o[1]].properties.n))||'';
+const core=s=>norm(s).replace(/^(RIO|ESTERO|ESTEREO|QUEBRADA|CANAL)\s+/,'');
+function rhits(v){if(!RI)return[];const t=norm(v);if(!t)return RI.slice(0,40);
+ const a=[],b=[];for(const o of RI){const n=norm(rn(o));if(core(rn(o)).startsWith(t)||n.startsWith(t))a.push(o);else if(n.includes(t))b.push(o)}const bz=(x,y)=>y[2]-x[2];a.sort(bz);b.sort(bz);return [...a,...b].slice(0,40)}
+async function pickRiver(o){resetRP();{const n=document.getElementById('ntd');if(n)n.open=false}const box=document.getElementById('lst');box.style.display='block';box.innerHTML='Cargando río…';
+ document.getElementById('q').value='';
+ cl&&cl.remove();cl=null;CL&&CL.remove();CL=null;TL&&TL.remove();RL&&RL.setStyle(f=>sty(f.properties,true));
+ try{await Promise.all(o[3].map(loadTile))}catch(e){box.innerHTML='No se pudo cargar este río.';return}
+ const n=rn(o),fs=ALL.filter(f=>f.properties.n===n&&f.properties.pv===o[1]).sort(byF);CF=fs;
+ if(!fs.length){box.innerHTML='<b>No encontré los tramos de este río.</b>';return}
+ CL=L.geoJSON({type:'FeatureCollection',features:fs},{style:f=>{const p=f.properties;return p.f?{color:C[p.f],weight:Math.max(3,p.s*1.3),opacity:1}:{color:'#1d5f8c',weight:Math.max(2.5,p.s*.9),opacity:1}},
+  onEachFeature:(f,l)=>l.bindTooltip(tip(f.properties),{sticky:true})}).addTo(map);
+ map.fitBounds(CL.getBounds(),{padding:[60,60],maxZoom:13});drawRN();
+ const mx=Math.max(0,...fs.map(f=>f.properties.f||0)),ds=fs.map(f=>f.properties.d).filter(Boolean).sort(),nf=fs.filter(f=>f.properties.f).length;
+ const ks=[...new Set(fs.map(f=>f.properties.k).filter(k=>k!=null&&k>=0))],cs=ks.map(k=>CA.find(c=>c.k===k)).filter(Boolean).map(c=>c.c);
+ const os=fs.map(f=>f.properties.s);
+ box.innerHTML=`<h4>${esc(n)}</h4><div style="color:var(--mute)">${esc(rp(o)?'Provincia de '+rp(o):'')}${cs.length?' · '+esc(cs.join(', ')):''}</div>`+
+  `<div class="row" style="margin-top:6px"><span class="sw" style="background:${mx?C[mx]:'#1d5f8c'}"></span><b style="margin:0">${mx?'Crecida pronosticada hasta R'+mx:'Sin señal de crecida en 14 días'}</b></div>`+
+  (mx?`<div>${nf} de ${fs.length} tramos con crecida${ds.length?'; supera R2 desde el '+fd(ds[0]):''}.</div>`:`<div>${fs.length} ${fs.length===1?'tramo':'tramos'} en la red TNC.</div>`)+
+  `<div style="color:var(--mute);font-size:12px;margin-top:4px">Orden ${Math.min(...os)===Math.max(...os)?os[0]:Math.min(...os)+' a '+Math.max(...os)} · R = periodo de retorno máximo pronosticado por GEOGLOWS. Pulse “Todo el país” para volver.</div>`;
+ flash(n)}
+{const q=document.getElementById('qr'),sg=document.getElementById('sugr');let hit=[],a=-1;
+ const close=()=>{sg.hidden=true;q.setAttribute('aria-expanded','false');a=-1};
+ const go=o=>{q.value=rn(o)+(rp(o)?' ('+rp(o)+')':'');close();pickRiver(o)};
+ const render=async()=>{await RIP;hit=rhits(q.value);if(!hit.length){sg.innerHTML='<li aria-disabled="true"><span>Ningún río con ese nombre</span></li>';sg.hidden=false;return}
+  sg.innerHTML=hit.map((o,i)=>`<li role="option" data-i="${i}" class="${i===a?'on':''}"><b>${esc(rn(o))}</b><span>${esc(rp(o))}</span></li>`).join('');sg.hidden=false;q.setAttribute('aria-expanded','true')};
+ q.addEventListener('input',()=>{a=-1;render()});q.addEventListener('focus',render);
+ q.addEventListener('keydown',e=>{if(sg.hidden)return;if(e.key==='ArrowDown'){a=Math.min(a+1,hit.length-1);render();e.preventDefault()}else if(e.key==='ArrowUp'){a=Math.max(a-1,0);render();e.preventDefault()}else if(e.key==='Enter'&&a>=0){e.preventDefault();go(hit[a])}else if(e.key==='Escape')close()});
+ sg.addEventListener('mousedown',e=>{const li=e.target.closest('li[data-i]');if(li){e.preventDefault();go(hit[+li.dataset.i])}});
+ q.addEventListener('blur',()=>setTimeout(close,150));
+ document.getElementById('fr').onsubmit=async e=>{e.preventDefault();await RIP;const v=q.value.replace(/\s*\(.*\)\s*$/,''),pv=(q.value.match(/\((.*)\)/)||[])[1];
+  const x=RI.find(o=>norm(rn(o))===norm(v)&&(!pv||norm(rp(o))===norm(pv)))||rhits(v)[0];close();
+  if(x)pickRiver(x);else{const b=document.getElementById('lst');b.style.display='block';b.innerHTML='<b>No encontré ese río.</b>'}}}
+document.getElementById('clr').onclick=()=>{resetRP();sel=null;cl&&cl.remove();cl=null;CL&&CL.remove();CL=null;CF=null;RL&&RL.setStyle(f=>sty(f.properties,false));TL&&TL.setStyle(f=>sty(f.properties,false));updTL();drawRN();document.getElementById('lst').style.display='none';document.getElementById('q').value='';document.getElementById('qr').value='';map.fitBounds(BE)};
+{const MOB=document.documentElement.classList.contains('mob');
+ const mini=(box,title,m0)=>{box.classList.add('hm');const t=document.createElement('div');t.className='mt';t.textContent=title;const b=document.createElement('button');b.type='button';b.className='mn';
+  const set=m=>{box.classList.toggle('min',m);if(!m&&MOB){const dd=box.querySelector(':scope>details');if(dd)dd.open=true}b.textContent=m?'+':'\u2013';const a=(m?'Mostrar: ':'Minimizar: ')+title;b.setAttribute('aria-label',a);b.title=a;b.setAttribute('aria-expanded',String(!m))};
+  b.onclick=()=>set(!box.classList.contains('min'));t.onclick=()=>set(false);box.prepend(t);box.prepend(b);set(!!m0);return set};
+ mini(lg.getContainer(),'Leyenda de crecidas',false);
+ mini(bs.getContainer(),'Mapa base y capas',MOB);
+ mini(gc.getContainer(),'Satélite GOES',MOB);
+ mini(nt.getContainer(),'Nota sobre el pronóstico',MOB);
+ const lw=ls.getContainer(),li=document.getElementById('lst'),setL=mini(lw,'Resultados de la búsqueda',false);
+ new MutationObserver(()=>{lw.style.display=li.style.display;if(li.style.display!=='none')setL(false)}).observe(li,{attributes:true,attributeFilter:['style'],childList:true});
+ const hp=document.querySelector('header p');hp.title='Toque para ver el texto completo';hp.onclick=()=>{if(document.documentElement.classList.contains('mob'))hp.classList.toggle('full')};
+}
+}
+</script>
+</body>
+</html>
